@@ -7,6 +7,7 @@
 
 #include "nodes/angle_node.h"
 #include "nodes/captain_node.h"
+#include "nodes/dlight_node.h"
 #include "nodes/empty_node.h"
 #include "nodes/joystick_node.h"
 #include "nodes/key_node.h"
@@ -47,6 +48,8 @@ std::unique_ptr<ChainNode> makeChainNode(const ChainDeviceSnapshot& device)
             return std::make_unique<RgbNode>(device.id, NodeKind::Pir, "PIR");
         case ChainDeviceKind::Tof:
             return std::make_unique<RgbNode>(device.id, NodeKind::Tof, "ToF");
+        case ChainDeviceKind::DLight:
+            return std::make_unique<DlightNode>(device.id);
         default:
             return nullptr;
     }

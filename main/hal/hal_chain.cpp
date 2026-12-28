@@ -16,6 +16,7 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/semphr.h>
 #include <freertos/task.h>
+#include <type_traits>
 #include <vector>
 
 namespace {
@@ -43,6 +44,7 @@ constexpr std::uint8_t CommandGetEncoderValue      = 0x10;
 constexpr std::uint8_t CommandGetEncoderDelta      = 0x11;
 constexpr std::uint8_t CommandGetPirStatus         = 0x37;
 constexpr std::uint8_t CommandGetTofDistance       = 0x50;
+constexpr std::uint8_t CommandGetDlightLux         = 0x30;
 constexpr std::uint8_t CommandGetDisplayMode       = 0x11;
 constexpr std::uint8_t CommandSetDisplayMode       = 0x10;
 constexpr std::uint8_t CommandSetDisplayBuffer     = 0x31;
@@ -58,8 +60,9 @@ constexpr std::uint16_t DeviceTypeTof              = 0x0005;
 constexpr std::uint16_t DeviceTypePir              = 0x0009;
 constexpr std::uint16_t DeviceTypeBuzzer           = 0x000B;
 // BID values from the current Chain Mono and Chain RGB protocol documents.
-constexpr std::uint16_t DeviceTypeMono = 0x000D;
-constexpr std::uint16_t DeviceTypeRgb  = 0x000E;
+constexpr std::uint16_t DeviceTypeMono   = 0x000D;
+constexpr std::uint16_t DeviceTypeRgb    = 0x000E;
+constexpr std::uint16_t DeviceTypeDlight = 0x0011;
 
 constexpr std::size_t MaximumDeviceCount = 16;
 constexpr std::size_t MaximumPacketSize  = 137;  // 64 RGB565 pixels plus framing.
@@ -79,12 +82,12 @@ bool isSupportedDeviceType(std::uint16_t type)
 {
     return type == DeviceTypeKey || type == DeviceTypeAngle || type == DeviceTypeJoystick ||
            type == DeviceTypeEncoder || type == DeviceTypeTof || type == DeviceTypePir || type == DeviceTypeBuzzer ||
-           type == DeviceTypeMono || type == DeviceTypeRgb;
+           type == DeviceTypeMono || type == DeviceTypeRgb || type == DeviceTypeDlight;
 }
 
 bool isRgbLedDeviceType(std::uint16_t type)
 {
-    return isSupportedDeviceType(type) && type != DeviceTypeMono && type != DeviceTypeRgb;
+    return isSupportedDeviceType(type) && type != DeviceTypeMono && type != DeviceTypeRgb && type != DeviceTypeDlight;
 }
 
 bool isRgbDeviceKind(ChainDeviceKind kind)
@@ -319,6 +322,8 @@ bool scanBus(ChainBus& bus, std::vector<ChainBus::Node>& scanned)
                 node.data = ChainPirData{};
             } else if (type == DeviceTypeTof) {
                 node.data = ChainTofData{};
+            } else if (type == DeviceTypeDlight) {
+                node.data = ChainDlightData{};
             }
         }
         scanned.push_back(std::move(node));
@@ -357,6 +362,8 @@ void appendVisibleNodes(const ChainBus& bus, std::vector<ChainDeviceSnapshot>& o
             output.push_back({node.uid, ChainDeviceKind::Mono, node.data});
         } else if (node.type == DeviceTypeRgb) {
             output.push_back({node.uid, ChainDeviceKind::Rgb, node.data});
+        } else if (node.type == DeviceTypeDlight) {
+            output.push_back({node.uid, ChainDeviceKind::DLight, node.data});
         }
     }
 }
@@ -376,7 +383,12 @@ void applyNodeColor(ChainDeviceData& data, RgbColor color)
         rgb->mode       = 0;
         rgb->brightness = RgbDisplayBrightness;
     } else {
-        std::visit([color](auto& value) { value.rgb = color; }, data);
+        std::visit(
+            [color](auto& value) {
+                using Data = std::decay_t<decltype(value)>;
+                if constexpr (!std::is_same_v<Data, ChainDlightData>) value.rgb = color;
+            },
+            data);
     }
 }
 
@@ -449,7 +461,7 @@ void applyRgbWrites()
             const auto node = std::find_if(bus->nodes.begin(), bus->nodes.end(),
                                            [&](const auto& entry) { return entry.uid == request.deviceId; });
             if (node == bus->nodes.end()) continue;
-            if (!isSupportedDeviceType(node->type)) {
+            if (!isRgbLedDeviceType(node->type)) {
                 continue;
             }
             if (!matchesCachedNode(*bus, *node)) break;
@@ -469,7 +481,12 @@ void applyRgbWrites()
             std::vector<std::uint8_t> response;
             if (transact(*bus, node->chainIndex, CommandSetRgb, payload, sizeof(payload), response) &&
                 !response.empty() && response[0] == 1) {
-                std::visit([color](auto& data) { data.rgb = color; }, node->data);
+                std::visit(
+                    [color](auto& data) {
+                        using Data = std::decay_t<decltype(data)>;
+                        if constexpr (!std::is_same_v<Data, ChainDlightData>) data.rgb = color;
+                    },
+                    node->data);
                 node->rgbReadAt = nowMs();
             }
             break;
@@ -628,6 +645,18 @@ void pollBus(ChainBus& bus, std::uint32_t now)
                 if (query(bus, node.chainIndex, CommandGetTofDistance, response) && response.size() >= 2) {
                     tof->distanceMm = response[0] | (static_cast<std::uint16_t>(response[1]) << 8U);
                 }
+            } else if (node.type == DeviceTypeDlight) {
+                auto* dlight = std::get_if<ChainDlightData>(&node.data);
+                if (dlight == nullptr) {
+                    node.data = ChainDlightData{};
+                    dlight    = std::get_if<ChainDlightData>(&node.data);
+                }
+                if (query(bus, node.chainIndex, CommandGetDlightLux, response) && response.size() >= 4) {
+                    dlight->lux = static_cast<std::uint32_t>(response[0]) |
+                                  (static_cast<std::uint32_t>(response[1]) << 8U) |
+                                  (static_cast<std::uint32_t>(response[2]) << 16U) |
+                                  (static_cast<std::uint32_t>(response[3]) << 24U);
+                }
             } else if (node.type == DeviceTypeMono) {
                 auto* mono = std::get_if<ChainMonoData>(&node.data);
                 if (mono == nullptr) {
@@ -674,7 +703,14 @@ void pollBus(ChainBus& bus, std::uint32_t now)
             const std::uint8_t request[] = {0, 1};
             if (transact(bus, node.chainIndex, CommandGetRgb, request, sizeof(request), response) &&
                 response.size() >= 4 && response[0] == 1) {
-                std::visit([&](auto& data) { data.rgb = {response[1], response[2], response[3]}; }, node.data);
+                std::visit(
+                    [&](auto& data) {
+                        using Data = std::decay_t<decltype(data)>;
+                        if constexpr (!std::is_same_v<Data, ChainDlightData>) {
+                            data.rgb = {response[1], response[2], response[3]};
+                        }
+                    },
+                    node.data);
             }
             node.rgbReadAt = now;
         }

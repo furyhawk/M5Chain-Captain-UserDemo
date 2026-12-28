@@ -40,27 +40,32 @@ bool sameDevice(const ChainDeviceSnapshot& a, const ChainDeviceSnapshot& b)
         [&b](const auto& value) {
             using Data           = std::decay_t<decltype(value)>;
             const auto* previous = std::get_if<Data>(&b.data);
-            if (previous == nullptr || !sameColor(value.rgb, previous->rgb)) return false;
-            if constexpr (std::is_same_v<Data, ChainKeyData>) {
-                return value.pressed == previous->pressed;
-            } else if constexpr (std::is_same_v<Data, ChainAngleData>) {
-                return value.angleDegrees == previous->angleDegrees;
-            } else if constexpr (std::is_same_v<Data, ChainJoystickData>) {
-                return value.x == previous->x && value.y == previous->y && value.pressed == previous->pressed;
-            } else if constexpr (std::is_same_v<Data, ChainBuzzerData>) {
-                return value.frequency == previous->frequency && value.mode == previous->mode &&
-                       value.duty == previous->duty && value.enabled == previous->enabled;
-            } else if constexpr (std::is_same_v<Data, ChainEncoderData>) {
-                return value.value == previous->value && value.delta == previous->delta &&
-                       value.pressed == previous->pressed;
-            } else if constexpr (std::is_same_v<Data, ChainMonoData> || std::is_same_v<Data, ChainRgbData>) {
-                return value.mode == previous->mode && value.brightness == previous->brightness;
-            } else if constexpr (std::is_same_v<Data, ChainPirData>) {
-                return value.detected == previous->detected;
-            } else if constexpr (std::is_same_v<Data, ChainTofData>) {
-                return value.distanceMm == previous->distanceMm;
+            if (previous == nullptr) return false;
+            if constexpr (std::is_same_v<Data, ChainDlightData>) {
+                return value.lux == previous->lux;
             } else {
-                return true;
+                if (!sameColor(value.rgb, previous->rgb)) return false;
+                if constexpr (std::is_same_v<Data, ChainKeyData>) {
+                    return value.pressed == previous->pressed;
+                } else if constexpr (std::is_same_v<Data, ChainAngleData>) {
+                    return value.angleDegrees == previous->angleDegrees;
+                } else if constexpr (std::is_same_v<Data, ChainJoystickData>) {
+                    return value.x == previous->x && value.y == previous->y && value.pressed == previous->pressed;
+                } else if constexpr (std::is_same_v<Data, ChainBuzzerData>) {
+                    return value.frequency == previous->frequency && value.mode == previous->mode &&
+                           value.duty == previous->duty && value.enabled == previous->enabled;
+                } else if constexpr (std::is_same_v<Data, ChainEncoderData>) {
+                    return value.value == previous->value && value.delta == previous->delta &&
+                           value.pressed == previous->pressed;
+                } else if constexpr (std::is_same_v<Data, ChainMonoData> || std::is_same_v<Data, ChainRgbData>) {
+                    return value.mode == previous->mode && value.brightness == previous->brightness;
+                } else if constexpr (std::is_same_v<Data, ChainPirData>) {
+                    return value.detected == previous->detected;
+                } else if constexpr (std::is_same_v<Data, ChainTofData>) {
+                    return value.distanceMm == previous->distanceMm;
+                } else {
+                    return true;
+                }
             }
         },
         a.data);

@@ -87,6 +87,8 @@ ChainDeviceData defaultChainData(ChainDeviceKind kind)
             return ChainPirData{color, false};
         case ChainDeviceKind::Tof:
             return ChainTofData{color, 123};
+        case ChainDeviceKind::DLight:
+            return ChainDlightData{321};
     }
     return ChainRgbData{color};
 }
@@ -364,6 +366,9 @@ void Hal::applyDebuggerUpdates()
                     case debugger::ChainDeviceKind::Tof:
                         kind = ChainDeviceKind::Tof;
                         break;
+                    case debugger::ChainDeviceKind::DLight:
+                        kind = ChainDeviceKind::DLight;
+                        break;
                 }
                 if (const auto* existing = find_existing(device.id, kind); existing != nullptr)
                     snapshots.push_back(*existing);
@@ -404,6 +409,10 @@ void Hal::applyDebuggerUpdates()
                 if (auto* data = std::get_if<ChainTofData>(&snapshots.back().data);
                     data != nullptr && device.distance.has_value()) {
                     data->distanceMm = static_cast<std::uint16_t>(*device.distance);
+                }
+                if (auto* data = std::get_if<ChainDlightData>(&snapshots.back().data);
+                    data != nullptr && device.lux.has_value()) {
+                    data->lux = static_cast<std::uint32_t>(*device.lux);
                 }
             }
             return snapshots;

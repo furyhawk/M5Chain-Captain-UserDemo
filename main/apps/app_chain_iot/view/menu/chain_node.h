@@ -38,6 +38,7 @@ enum class NodeKind : std::uint8_t {
     Rgb,
     Pir,
     Tof,
+    DLight,
 };
 
 enum class DetailLayout : std::uint8_t {

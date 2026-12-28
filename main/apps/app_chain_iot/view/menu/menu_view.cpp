@@ -278,6 +278,9 @@ void ChainMenuView::rebuildTopology(const ChainSnapshot& snapshot)
             case ChainDeviceKind::Tof:
                 kind = NodeKind::Tof;
                 break;
+            case ChainDeviceKind::DLight:
+                kind = NodeKind::DLight;
+                break;
             default:
                 return;
         }

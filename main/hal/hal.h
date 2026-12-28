@@ -74,6 +74,7 @@ enum class ChainDeviceKind : std::uint8_t {
     Rgb,
     Pir,
     Tof,
+    DLight,
 };
 
 struct ChainKeyData {
@@ -131,8 +132,12 @@ struct ChainTofData {
     std::uint16_t distanceMm = 0;
 };
 
+struct ChainDlightData {
+    std::uint32_t lux = 0;
+};
+
 using ChainDeviceData = std::variant<ChainKeyData, ChainAngleData, ChainJoystickData, ChainBuzzerData, ChainEncoderData,
-                                     ChainMonoData, ChainRgbData, ChainPirData, ChainTofData>;
+                                     ChainMonoData, ChainRgbData, ChainPirData, ChainTofData, ChainDlightData>;
 
 struct ChainDeviceSnapshot {
     // Device IDs are stable while a module remains connected and are nonzero;

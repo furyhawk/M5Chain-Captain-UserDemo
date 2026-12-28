@@ -91,6 +91,7 @@ std::optional<debugger::ChainDeviceKind> parseChainDeviceKind(std::string_view v
     if (value == "rgb") return debugger::ChainDeviceKind::Rgb;
     if (value == "pir") return debugger::ChainDeviceKind::Pir;
     if (value == "tof") return debugger::ChainDeviceKind::Tof;
+    if (value == "dlight") return debugger::ChainDeviceKind::DLight;
     return std::nullopt;
 }
 
@@ -159,6 +160,8 @@ bool parseChainSide(ArduinoJson::JsonVariantConst value, std::vector<debugger::C
         state.delta = number;
         if (!parseOptionalInt(device["distance"], 0, 65535, number)) return false;
         state.distance = number;
+        if (!parseOptionalInt(device["lux"], 0, 2516580, number)) return false;
+        state.lux = number;
         if (!parseOptionalInt(device["frequency"], 0, 10000, number)) return false;
         if (number.has_value()) state.frequency = static_cast<std::uint16_t>(*number);
         if (!parseOptionalInt(device["mode"], 0, 255, number)) return false;

@@ -172,9 +172,10 @@ function imuMessage() {
 }
 
 function chainMessage() {
-    const snapshot = (devices) => devices.map(({ id, kind, x, y, pressed, value, delta }) => {
+    const snapshot = (devices) => devices.map(({ id, kind, x, y, pressed, value, delta, lux }) => {
         if (kind === "joystick") return { id, kind, x, y, pressed };
         if (kind === "encoder") return { id, kind, value, delta, pressed };
+        if (kind === "dlight") return { id, kind, lux };
         return { id, kind };
     });
     return {
@@ -291,6 +292,38 @@ function renderEncoderControls(device) {
     return controls;
 }
 
+function renderDlightControls(device) {
+    const controls = document.createElement("div");
+    controls.className = "chain-joystick-controls";
+
+    const label = document.createElement("label");
+    label.className = "field";
+    const name = document.createElement("span");
+    name.textContent = "Lux";
+    const wrapper = document.createElement("span");
+    wrapper.className = "number-field";
+    const number = document.createElement("input");
+    number.type = "number";
+    number.min = "0";
+    number.max = "2516580";
+    number.step = "1";
+    number.value = String(device.lux ?? 0);
+    number.setAttribute("aria-label", `DLight ${device.id} lux`);
+    number.addEventListener("input", () => {
+        if (!Number.isFinite(number.valueAsNumber)) return;
+        device.lux = clamp(Math.round(number.valueAsNumber), 0, 2516580);
+        number.value = String(device.lux);
+        flushChainState();
+    });
+    number.addEventListener("change", () => {
+        if (!Number.isFinite(number.valueAsNumber)) number.value = String(device.lux);
+    });
+    wrapper.append(number);
+    label.append(name, wrapper);
+    controls.append(label);
+    return controls;
+}
+
 function renderChainSide(side) {
     const devices = chainState[side];
     const list = chain[`${side}List`];
@@ -316,6 +349,7 @@ function renderChainSide(side) {
             rgb: "RGB",
             pir: "PIR",
             tof: "ToF",
+            dlight: "DLight",
         }[device.kind];
         const id = document.createElement("small");
         id.textContent = `#${String(device.id).padStart(2, "0")}`;
@@ -333,6 +367,7 @@ function renderChainSide(side) {
         row.append(heading);
         if (device.kind === "joystick") row.append(renderJoystickControls(device));
         if (device.kind === "encoder") row.append(renderEncoderControls(device));
+        if (device.kind === "dlight") row.append(renderDlightControls(device));
         list.append(row);
     });
 
@@ -626,6 +661,7 @@ chain.control.addEventListener("click", (event) => {
         const device = { id: nextChainDeviceId, kind: button.dataset.chainAdd };
         if (device.kind === "joystick") Object.assign(device, { x: 0, y: 0, pressed: false });
         if (device.kind === "encoder") Object.assign(device, { value: 42, delta: 1, pressed: false });
+        if (device.kind === "dlight") Object.assign(device, { lux: 321 });
         devices.push(device);
         nextChainDeviceId += 1;
     } else if (button.dataset.chainRemove !== undefined) {

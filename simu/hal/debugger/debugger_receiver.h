@@ -56,6 +56,7 @@ enum class ChainDeviceKind : std::uint8_t {
     Rgb,
     Pir,
     Tof,
+    DLight,
 };
 
 struct ChainDeviceState {
@@ -67,6 +68,7 @@ struct ChainDeviceState {
     std::optional<std::int32_t> value;
     std::optional<std::int32_t> delta;
     std::optional<std::int32_t> distance;
+    std::optional<std::int32_t> lux;
     std::optional<std::uint16_t> frequency;
     std::optional<std::uint8_t> mode;
     std::optional<std::uint8_t> duty;

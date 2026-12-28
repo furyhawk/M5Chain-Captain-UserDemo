@@ -19,10 +19,12 @@
 #include <esp_timer.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
+#include <limits>
 #include <mbedtls/error.h>
 #include <mqtt_client.h>
 #include <mutex>
 #include <optional>
+#include <type_traits>
 
 namespace {
 
@@ -486,7 +488,21 @@ private:
             for (const auto& node : *side) {
                 const auto prefix = nodePrefix(node.id);
                 add(prefix + "CONNECTED", true);
-                RgbColor color      = std::visit([](const auto& data) { return data.rgb; }, node.data);
+                if (const auto* data = std::get_if<ChainDlightData>(&node.data)) {
+                    add(prefix + "LUX",
+                        static_cast<int>(std::min<std::uint32_t>(data->lux, std::numeric_limits<int>::max())));
+                    continue;
+                }
+                RgbColor color = std::visit(
+                    [](const auto& data) -> RgbColor {
+                        using Data = std::decay_t<decltype(data)>;
+                        if constexpr (std::is_same_v<Data, ChainDlightData>) {
+                            return {};
+                        } else {
+                            return data.rgb;
+                        }
+                    },
+                    node.data);
                 const auto override = std::find_if(_rgb_overrides.begin(), _rgb_overrides.end(),
                                                    [&](const auto& item) { return item.deviceId == node.id; });
                 if (override != _rgb_overrides.end()) {
