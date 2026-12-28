@@ -46,15 +46,15 @@ void renderDlightIcon(lgfx::LGFX_Sprite& canvas, int centerX, int centerY)
 
 void drawDetailIcon(lgfx::LGFX_Sprite& canvas, int centerX, int centerY)
 {
-    drawSun(canvas, centerX, centerY, 24, 5, 13);
+    drawSun(canvas, centerX, centerY, 16, 4, 9);
 }
 
 const lgfx::LVGLFont* fitValueFont(lgfx::LGFX_Sprite& canvas, const char* text, int availableWidth)
 {
-    for (const auto* font : {&ValueFont, &CompactValueFont, &SmallValueFont}) {
+    for (const auto* font : {&ValueFont, &CompactValueFont, &SmallValueFont, &LabelFont}) {
         if (canvas.textWidth(text, font) <= availableWidth) return font;
     }
-    return &SmallValueFont;
+    return &LabelFont;
 }
 
 }  // namespace
@@ -95,9 +95,13 @@ bool DlightNode::apply(const ChainSnapshot& snapshot)
     const auto* device = findChainDevice(snapshot, _id);
     if (device == nullptr || device->kind != ChainDeviceKind::DLight) return false;
     const auto* data = std::get_if<ChainDlightData>(&device->data);
-    if (data == nullptr || data->lux == _lux) return false;
-    _lux = data->lux;
-    return true;
+    if (data == nullptr) return false;
+    bool changed = _rgb_control.setColor(data->rgb);
+    if (data->lux != _lux) {
+        _lux    = data->lux;
+        changed = true;
+    }
+    return changed;
 }
 
 void DlightNode::prepareIcon(lgfx::LGFX_Sprite& canvas) const
@@ -116,18 +120,25 @@ void DlightNode::drawInfo(lgfx::LGFX_Sprite& canvas, int panelY) const
     char line[32];
     std::snprintf(line, sizeof(line), "Lux: %lu", static_cast<unsigned long>(_lux));
     draw::drawInfoLine(canvas, panelY, 0, line);
+    const auto rgb = _rgb_control.color();
+    std::snprintf(line, sizeof(line), "RGB: #%02X%02X%02X", rgb.red, rgb.green, rgb.blue);
+    draw::drawInfoLine(canvas, panelY, 1, line);
 }
 
 bool DlightNode::handleDetailInput(input::KeyEvent event)
 {
-    (void)event;
-    return false;
+    const auto before  = _rgb_control.color();
+    const bool handled = _rgb_control.handleInput(event);
+    const auto after   = _rgb_control.color();
+    if (before.red != after.red || before.green != after.green || before.blue != after.blue) {
+        GetHAL().setChainRgb(_id, after);
+    }
+    return handled;
 }
 
 bool DlightNode::updateDetail(std::uint32_t currentTime)
 {
-    (void)currentTime;
-    return false;
+    return _rgb_control.update(currentTime);
 }
 
 void DlightNode::drawDetail(lgfx::LGFX_Sprite& canvas, const Frame& frame) const
@@ -138,24 +149,21 @@ void DlightNode::drawDetail(lgfx::LGFX_Sprite& canvas, const Frame& frame) const
     canvas.setBaseColor(draw::InfoPanelColor);
     canvas.fillSmoothRoundRect(card_x, card_y, DetailCardSize, DetailCardSize, DetailCardRadius, draw::TileColor);
     canvas.setBaseColor(draw::TileColor);
-    drawDetailIcon(canvas, card_x + DetailCardSize / 2, card_y + DetailCardSize / 2);
+    drawDetailIcon(canvas, card_x + DetailCardSize / 2, card_y + 26);
 
-    const int panel_x     = card_x + DetailCardSize + 12;
-    const int panel_width = frame.x + frame.width - 15 - panel_x;
-    canvas.setBaseColor(draw::InfoPanelColor);
-    canvas.fillSmoothRoundRect(panel_x, card_y, panel_width, DetailCardSize, DetailCardRadius, draw::TileColor);
-    canvas.setBaseColor(draw::TileColor);
     canvas.setTextSize(1);
     canvas.setTextDatum(lgfx::textdatum_t::top_left);
     canvas.setFont(&LabelFont);
     canvas.setTextColor(TextColor);
-    canvas.drawString("Lux", panel_x + 12, card_y + 12);
+    canvas.drawString("Lux", card_x + 10, card_y + 50);
 
     char value[16];
     std::snprintf(value, sizeof(value), "%lu", static_cast<unsigned long>(_lux));
-    const int value_padding = 12;
-    canvas.setFont(fitValueFont(canvas, value, panel_width - value_padding * 2));
-    canvas.drawString(value, panel_x + value_padding, card_y + 36);
+    canvas.setFont(fitValueFont(canvas, value, DetailCardSize - 20));
+    canvas.drawString(value, card_x + 10, card_y + 64);
+
+    _rgb_control.draw(canvas, {frame.x + 133, card_y, DetailCardSize, DetailCardSize},
+                      {frame.x + 15, card_y, frame.width - 30, DetailCardSize});
 }
 
 }  // namespace chain_iot::view

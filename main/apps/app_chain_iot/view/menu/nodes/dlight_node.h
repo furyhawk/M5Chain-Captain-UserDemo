@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include "../../detail/rgb_control.h"
 #include "../chain_node.h"
 #include "../icon_cache.h"
 
@@ -33,6 +34,7 @@ public:
 private:
     std::uint32_t _id  = 0;
     std::uint32_t _lux = 0;
+    RgbControl _rgb_control;
     mutable OpaqueIconCache _icon_cache{30, 30};
 };
 

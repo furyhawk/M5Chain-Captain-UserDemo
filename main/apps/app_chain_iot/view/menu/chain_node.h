@@ -39,6 +39,13 @@ enum class NodeKind : std::uint8_t {
     Pir,
     Tof,
     DLight,
+    Switch,
+    Pedal,
+    Mic,
+    Env,
+    Imu,
+    ChainBus,
+    Servos2,
 };
 
 enum class DetailLayout : std::uint8_t {

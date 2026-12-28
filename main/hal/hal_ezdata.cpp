@@ -488,15 +488,16 @@ private:
             for (const auto& node : *side) {
                 const auto prefix = nodePrefix(node.id);
                 add(prefix + "CONNECTED", true);
-                if (const auto* data = std::get_if<ChainDlightData>(&node.data)) {
-                    add(prefix + "LUX",
-                        static_cast<int>(std::min<std::uint32_t>(data->lux, std::numeric_limits<int>::max())));
+                if (const auto* data = std::get_if<ChainServos2Data>(&node.data)) {
+                    add(prefix + "DC_VOLTAGE", static_cast<int>(data->dcVoltageMv));
+                    add(prefix + "GROVE_VOLTAGE", static_cast<int>(data->groveVoltageMv));
+                    add(prefix + "CURRENT", static_cast<int>(data->sysCurrentMa));
                     continue;
                 }
                 RgbColor color = std::visit(
                     [](const auto& data) -> RgbColor {
                         using Data = std::decay_t<decltype(data)>;
-                        if constexpr (std::is_same_v<Data, ChainDlightData>) {
+                        if constexpr (std::is_same_v<Data, ChainServos2Data>) {
                             return {};
                         } else {
                             return data.rgb;
@@ -541,6 +542,34 @@ private:
                     add(prefix + "DETECTED", data->detected);
                 } else if (const auto* data = std::get_if<ChainTofData>(&node.data)) {
                     add(prefix + "DISTANCE", static_cast<int>(data->distanceMm));
+                } else if (const auto* data = std::get_if<ChainDlightData>(&node.data)) {
+                    add(prefix + "LUX",
+                        static_cast<int>(std::min<std::uint32_t>(data->lux, std::numeric_limits<int>::max())));
+                } else if (const auto* data = std::get_if<ChainSwitchData>(&node.data)) {
+                    add(prefix + "ADC", static_cast<int>(data->adc));
+                    add(prefix + "OPEN", data->open);
+                } else if (const auto* data = std::get_if<ChainPedalData>(&node.data)) {
+                    add(prefix + "PRESSED", data->pressed);
+                    add(prefix + "SWITCH", data->switchOn);
+                } else if (const auto* data = std::get_if<ChainMicData>(&node.data)) {
+                    add(prefix + "ADC", static_cast<int>(data->adc));
+                    add(prefix + "LEVEL", static_cast<int>(data->level));
+                } else if (const auto* data = std::get_if<ChainEnvData>(&node.data)) {
+                    add(prefix + "TEMPERATURE", static_cast<int>(data->temperatureCenti));
+                    add(prefix + "HUMIDITY", static_cast<int>(data->humidity));
+                    add(prefix + "PRESSURE", static_cast<int>(data->pressureDeciHpa));
+                    add(prefix + "ALTITUDE", static_cast<int>(data->altitudeCm));
+                } else if (const auto* data = std::get_if<ChainImuData>(&node.data)) {
+                    add(prefix + "ACCEL_X", static_cast<int>(data->accelX));
+                    add(prefix + "ACCEL_Y", static_cast<int>(data->accelY));
+                    add(prefix + "ACCEL_Z", static_cast<int>(data->accelZ));
+                    add(prefix + "GYRO_X", static_cast<int>(data->gyroX));
+                    add(prefix + "GYRO_Y", static_cast<int>(data->gyroY));
+                    add(prefix + "GYRO_Z", static_cast<int>(data->gyroZ));
+                    add(prefix + "TEMPERATURE", static_cast<int>(data->temperatureCenti));
+                } else if (const auto* data = std::get_if<ChainChainBusData>(&node.data)) {
+                    add(prefix + "IO1_MODE", static_cast<int>(data->ioMode1));
+                    add(prefix + "IO2_MODE", static_cast<int>(data->ioMode2));
                 }
             }
         }

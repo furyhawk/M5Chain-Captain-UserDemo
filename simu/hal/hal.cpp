@@ -88,7 +88,53 @@ ChainDeviceData defaultChainData(ChainDeviceKind kind)
         case ChainDeviceKind::Tof:
             return ChainTofData{color, 123};
         case ChainDeviceKind::DLight:
-            return ChainDlightData{321};
+            return ChainDlightData{color, 321};
+        case ChainDeviceKind::Switch: {
+            ChainSwitchData data;
+            data.rgb  = color;
+            data.adc  = 2048;
+            data.open = true;
+            return data;
+        }
+        case ChainDeviceKind::Pedal:
+            return ChainPedalData{color, false, false};
+        case ChainDeviceKind::Mic: {
+            ChainMicData data;
+            data.rgb   = color;
+            data.adc   = 1200;
+            data.level = 75;
+            return data;
+        }
+        case ChainDeviceKind::Env: {
+            ChainEnvData data;
+            data.rgb              = color;
+            data.temperatureCenti = 2530;
+            data.humidity         = 48;
+            data.pressureDeciHpa  = 10132;
+            data.altitudeCm       = 1234;
+            return data;
+        }
+        case ChainDeviceKind::Imu: {
+            ChainImuData data;
+            data.rgb              = color;
+            data.accelX           = 12;
+            data.accelY           = -34;
+            data.accelZ           = 1000;
+            data.gyroX            = 1;
+            data.gyroY            = 2;
+            data.gyroZ            = 3;
+            data.temperatureCenti = 2630;
+            return data;
+        }
+        case ChainDeviceKind::ChainBus: {
+            ChainChainBusData data;
+            data.rgb     = color;
+            data.ioMode1 = 2;
+            data.ioMode2 = 4;
+            return data;
+        }
+        case ChainDeviceKind::Servos2:
+            return ChainServos2Data{12050, 5010, 120};
     }
     return ChainRgbData{color};
 }
@@ -369,6 +415,27 @@ void Hal::applyDebuggerUpdates()
                     case debugger::ChainDeviceKind::DLight:
                         kind = ChainDeviceKind::DLight;
                         break;
+                    case debugger::ChainDeviceKind::Switch:
+                        kind = ChainDeviceKind::Switch;
+                        break;
+                    case debugger::ChainDeviceKind::Pedal:
+                        kind = ChainDeviceKind::Pedal;
+                        break;
+                    case debugger::ChainDeviceKind::Mic:
+                        kind = ChainDeviceKind::Mic;
+                        break;
+                    case debugger::ChainDeviceKind::Env:
+                        kind = ChainDeviceKind::Env;
+                        break;
+                    case debugger::ChainDeviceKind::Imu:
+                        kind = ChainDeviceKind::Imu;
+                        break;
+                    case debugger::ChainDeviceKind::ChainBus:
+                        kind = ChainDeviceKind::ChainBus;
+                        break;
+                    case debugger::ChainDeviceKind::Servos2:
+                        kind = ChainDeviceKind::Servos2;
+                        break;
                 }
                 if (const auto* existing = find_existing(device.id, kind); existing != nullptr)
                     snapshots.push_back(*existing);
@@ -413,6 +480,45 @@ void Hal::applyDebuggerUpdates()
                 if (auto* data = std::get_if<ChainDlightData>(&snapshots.back().data);
                     data != nullptr && device.lux.has_value()) {
                     data->lux = static_cast<std::uint32_t>(*device.lux);
+                }
+                if (auto* data = std::get_if<ChainSwitchData>(&snapshots.back().data); data != nullptr) {
+                    if (device.adc.has_value()) data->adc = static_cast<std::uint16_t>(*device.adc);
+                    if (device.open.has_value()) data->open = *device.open;
+                }
+                if (auto* data = std::get_if<ChainPedalData>(&snapshots.back().data); data != nullptr) {
+                    if (device.pressed.has_value()) data->pressed = *device.pressed;
+                    if (device.switch_on.has_value()) data->switchOn = *device.switch_on;
+                }
+                if (auto* data = std::get_if<ChainMicData>(&snapshots.back().data); data != nullptr) {
+                    if (device.adc.has_value()) data->adc = static_cast<std::uint16_t>(*device.adc);
+                    if (device.level.has_value()) data->level = static_cast<std::uint8_t>(*device.level);
+                }
+                if (auto* data = std::get_if<ChainEnvData>(&snapshots.back().data); data != nullptr) {
+                    if (device.temperature.has_value())
+                        data->temperatureCenti = static_cast<std::int16_t>(*device.temperature * 100);
+                    if (device.humidity.has_value()) data->humidity = static_cast<std::uint8_t>(*device.humidity);
+                    if (device.pressure.has_value())
+                        data->pressureDeciHpa = static_cast<std::uint16_t>(*device.pressure * 10);
+                    if (device.altitude.has_value()) data->altitudeCm = *device.altitude * 100;
+                }
+                if (auto* data = std::get_if<ChainImuData>(&snapshots.back().data); data != nullptr) {
+                    if (device.accel_x.has_value()) data->accelX = static_cast<std::int16_t>(*device.accel_x);
+                    if (device.accel_y.has_value()) data->accelY = static_cast<std::int16_t>(*device.accel_y);
+                    if (device.accel_z.has_value()) data->accelZ = static_cast<std::int16_t>(*device.accel_z);
+                    if (device.gyro_x.has_value()) data->gyroX = static_cast<std::int16_t>(*device.gyro_x);
+                    if (device.gyro_y.has_value()) data->gyroY = static_cast<std::int16_t>(*device.gyro_y);
+                    if (device.gyro_z.has_value()) data->gyroZ = static_cast<std::int16_t>(*device.gyro_z);
+                }
+                if (auto* data = std::get_if<ChainChainBusData>(&snapshots.back().data); data != nullptr) {
+                    if (device.io1.has_value()) data->ioMode1 = static_cast<std::uint8_t>(*device.io1);
+                    if (device.io2.has_value()) data->ioMode2 = static_cast<std::uint8_t>(*device.io2);
+                }
+                if (auto* data = std::get_if<ChainServos2Data>(&snapshots.back().data); data != nullptr) {
+                    if (device.dc_voltage.has_value())
+                        data->dcVoltageMv = static_cast<std::uint16_t>(*device.dc_voltage);
+                    if (device.grove_voltage.has_value())
+                        data->groveVoltageMv = static_cast<std::uint16_t>(*device.grove_voltage);
+                    if (device.current.has_value()) data->sysCurrentMa = static_cast<std::uint16_t>(*device.current);
                 }
             }
             return snapshots;

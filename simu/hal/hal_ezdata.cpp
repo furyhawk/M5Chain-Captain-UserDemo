@@ -41,8 +41,9 @@ bool sameDevice(const ChainDeviceSnapshot& a, const ChainDeviceSnapshot& b)
             using Data           = std::decay_t<decltype(value)>;
             const auto* previous = std::get_if<Data>(&b.data);
             if (previous == nullptr) return false;
-            if constexpr (std::is_same_v<Data, ChainDlightData>) {
-                return value.lux == previous->lux;
+            if constexpr (std::is_same_v<Data, ChainServos2Data>) {
+                return value.dcVoltageMv == previous->dcVoltageMv && value.groveVoltageMv == previous->groveVoltageMv &&
+                       value.sysCurrentMa == previous->sysCurrentMa;
             } else {
                 if (!sameColor(value.rgb, previous->rgb)) return false;
                 if constexpr (std::is_same_v<Data, ChainKeyData>) {
@@ -63,6 +64,25 @@ bool sameDevice(const ChainDeviceSnapshot& a, const ChainDeviceSnapshot& b)
                     return value.detected == previous->detected;
                 } else if constexpr (std::is_same_v<Data, ChainTofData>) {
                     return value.distanceMm == previous->distanceMm;
+                } else if constexpr (std::is_same_v<Data, ChainDlightData>) {
+                    return value.lux == previous->lux;
+                } else if constexpr (std::is_same_v<Data, ChainSwitchData>) {
+                    return value.adc == previous->adc && value.open == previous->open;
+                } else if constexpr (std::is_same_v<Data, ChainPedalData>) {
+                    return value.pressed == previous->pressed && value.switchOn == previous->switchOn;
+                } else if constexpr (std::is_same_v<Data, ChainMicData>) {
+                    return value.adc == previous->adc && value.level == previous->level;
+                } else if constexpr (std::is_same_v<Data, ChainEnvData>) {
+                    return value.temperatureCenti == previous->temperatureCenti &&
+                           value.humidity == previous->humidity && value.pressureDeciHpa == previous->pressureDeciHpa &&
+                           value.altitudeCm == previous->altitudeCm;
+                } else if constexpr (std::is_same_v<Data, ChainImuData>) {
+                    return value.accelX == previous->accelX && value.accelY == previous->accelY &&
+                           value.accelZ == previous->accelZ && value.gyroX == previous->gyroX &&
+                           value.gyroY == previous->gyroY && value.gyroZ == previous->gyroZ &&
+                           value.temperatureCenti == previous->temperatureCenti;
+                } else if constexpr (std::is_same_v<Data, ChainChainBusData>) {
+                    return value.ioMode1 == previous->ioMode1 && value.ioMode2 == previous->ioMode2;
                 } else {
                     return true;
                 }

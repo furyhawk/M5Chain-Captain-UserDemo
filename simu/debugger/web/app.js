@@ -172,12 +172,7 @@ function imuMessage() {
 }
 
 function chainMessage() {
-    const snapshot = (devices) => devices.map(({ id, kind, x, y, pressed, value, delta, lux }) => {
-        if (kind === "joystick") return { id, kind, x, y, pressed };
-        if (kind === "encoder") return { id, kind, value, delta, pressed };
-        if (kind === "dlight") return { id, kind, lux };
-        return { id, kind };
-    });
+    const snapshot = (devices) => devices.map((device) => ({ ...device }));
     return {
         type: "chain",
         data: {
@@ -292,35 +287,102 @@ function renderEncoderControls(device) {
     return controls;
 }
 
-function renderDlightControls(device) {
-    const controls = document.createElement("div");
-    controls.className = "chain-joystick-controls";
-
+function renderChainNumberControl(device, field, labelText, min, max) {
     const label = document.createElement("label");
     label.className = "field";
     const name = document.createElement("span");
-    name.textContent = "Lux";
+    name.textContent = labelText;
     const wrapper = document.createElement("span");
     wrapper.className = "number-field";
     const number = document.createElement("input");
     number.type = "number";
-    number.min = "0";
-    number.max = "2516580";
+    number.min = String(min);
+    number.max = String(max);
     number.step = "1";
-    number.value = String(device.lux ?? 0);
-    number.setAttribute("aria-label", `DLight ${device.id} lux`);
+    number.value = String(device[field] ?? 0);
+    number.setAttribute("aria-label", `${labelText} ${device.id} ${field}`);
     number.addEventListener("input", () => {
         if (!Number.isFinite(number.valueAsNumber)) return;
-        device.lux = clamp(Math.round(number.valueAsNumber), 0, 2516580);
-        number.value = String(device.lux);
+        device[field] = clamp(Math.round(number.valueAsNumber), min, max);
+        number.value = String(device[field]);
         flushChainState();
     });
     number.addEventListener("change", () => {
-        if (!Number.isFinite(number.valueAsNumber)) number.value = String(device.lux);
+        if (!Number.isFinite(number.valueAsNumber)) number.value = String(device[field]);
     });
     wrapper.append(number);
     label.append(name, wrapper);
-    controls.append(label);
+    return label;
+}
+
+function renderChainBoolControl(device, field, labelText) {
+    const pressed = document.createElement("label");
+    pressed.className = "switch-row chain-joystick-pressed";
+    const label = document.createElement("span");
+    label.textContent = labelText;
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.checked = Boolean(device[field]);
+    input.setAttribute("aria-label", `${labelText} ${device.id} ${field}`);
+    input.addEventListener("change", () => {
+        device[field] = input.checked;
+        flushChainState();
+    });
+    const indicator = document.createElement("i");
+    indicator.setAttribute("aria-hidden", "true");
+    pressed.append(label, input, indicator);
+    return pressed;
+}
+
+function renderChainDeviceControls(device) {
+    const controls = document.createElement("div");
+    controls.className = "chain-joystick-controls";
+    const number = (field, label, min, max) =>
+        controls.append(renderChainNumberControl(device, field, label, min, max));
+    const toggle = (field, label) => controls.append(renderChainBoolControl(device, field, label));
+
+    switch (device.kind) {
+        case "dlight":
+            number("lux", "Lux", 0, 2516580);
+            break;
+        case "switch":
+            number("adc", "ADC", 0, 4095);
+            toggle("open", "Open");
+            break;
+        case "pedal":
+            toggle("pressed", "Pressed");
+            toggle("switch_on", "Switch");
+            break;
+        case "mic":
+            number("level", "Level", 0, 255);
+            number("adc", "ADC", 0, 4095);
+            break;
+        case "env":
+            number("temperature", "Temp °C", -40, 125);
+            number("humidity", "RH %", 0, 100);
+            number("pressure", "Pressure hPa", 300, 1100);
+            number("altitude", "Altitude m", -1000, 10000);
+            break;
+        case "imu":
+            number("accel_x", "AX mg", -32768, 32767);
+            number("accel_y", "AY mg", -32768, 32767);
+            number("accel_z", "AZ mg", -32768, 32767);
+            number("gyro_x", "GX dps", -32768, 32767);
+            number("gyro_y", "GY dps", -32768, 32767);
+            number("gyro_z", "GZ dps", -32768, 32767);
+            break;
+        case "chainbus":
+            number("io1", "IO1", 0, 5);
+            number("io2", "IO2", 0, 5);
+            break;
+        case "servos2":
+            number("dc_voltage", "DC mV", 0, 30000);
+            number("grove_voltage", "Grove mV", 0, 30000);
+            number("current", "Current mA", 0, 5000);
+            break;
+        default:
+            break;
+    }
     return controls;
 }
 
@@ -350,6 +412,13 @@ function renderChainSide(side) {
             pir: "PIR",
             tof: "ToF",
             dlight: "DLight",
+            switch: "Switch",
+            pedal: "Pedal",
+            mic: "MIC",
+            env: "ENV",
+            imu: "IMU",
+            chainbus: "ChainBus",
+            servos2: "8Servos2",
         }[device.kind];
         const id = document.createElement("small");
         id.textContent = `#${String(device.id).padStart(2, "0")}`;
@@ -367,7 +436,8 @@ function renderChainSide(side) {
         row.append(heading);
         if (device.kind === "joystick") row.append(renderJoystickControls(device));
         if (device.kind === "encoder") row.append(renderEncoderControls(device));
-        if (device.kind === "dlight") row.append(renderDlightControls(device));
+        const deviceControls = renderChainDeviceControls(device);
+        if (deviceControls.childElementCount > 0) row.append(deviceControls);
         list.append(row);
     });
 
@@ -662,6 +732,14 @@ chain.control.addEventListener("click", (event) => {
         if (device.kind === "joystick") Object.assign(device, { x: 0, y: 0, pressed: false });
         if (device.kind === "encoder") Object.assign(device, { value: 42, delta: 1, pressed: false });
         if (device.kind === "dlight") Object.assign(device, { lux: 321 });
+        if (device.kind === "switch") Object.assign(device, { adc: 2048, open: true });
+        if (device.kind === "pedal") Object.assign(device, { pressed: false, switch_on: false });
+        if (device.kind === "mic") Object.assign(device, { level: 75, adc: 1200 });
+        if (device.kind === "env") Object.assign(device, { temperature: 25, humidity: 48, pressure: 1013, altitude: 12 });
+        if (device.kind === "imu")
+            Object.assign(device, { accel_x: 12, accel_y: -34, accel_z: 1000, gyro_x: 1, gyro_y: 2, gyro_z: 3 });
+        if (device.kind === "chainbus") Object.assign(device, { io1: 2, io2: 4 });
+        if (device.kind === "servos2") Object.assign(device, { dc_voltage: 12050, grove_voltage: 5010, current: 120 });
         devices.push(device);
         nextChainDeviceId += 1;
     } else if (button.dataset.chainRemove !== undefined) {

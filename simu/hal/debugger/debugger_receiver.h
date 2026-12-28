@@ -57,6 +57,13 @@ enum class ChainDeviceKind : std::uint8_t {
     Pir,
     Tof,
     DLight,
+    Switch,
+    Pedal,
+    Mic,
+    Env,
+    Imu,
+    ChainBus,
+    Servos2,
 };
 
 struct ChainDeviceState {
@@ -69,12 +76,31 @@ struct ChainDeviceState {
     std::optional<std::int32_t> delta;
     std::optional<std::int32_t> distance;
     std::optional<std::int32_t> lux;
+    std::optional<std::int32_t> adc;
+    std::optional<std::int32_t> level;
+    std::optional<std::int32_t> temperature;
+    std::optional<std::int32_t> humidity;
+    std::optional<std::int32_t> pressure;
+    std::optional<std::int32_t> altitude;
+    std::optional<std::int32_t> accel_x;
+    std::optional<std::int32_t> accel_y;
+    std::optional<std::int32_t> accel_z;
+    std::optional<std::int32_t> gyro_x;
+    std::optional<std::int32_t> gyro_y;
+    std::optional<std::int32_t> gyro_z;
+    std::optional<std::int32_t> io1;
+    std::optional<std::int32_t> io2;
+    std::optional<std::int32_t> dc_voltage;
+    std::optional<std::int32_t> grove_voltage;
+    std::optional<std::int32_t> current;
     std::optional<std::uint16_t> frequency;
     std::optional<std::uint8_t> mode;
     std::optional<std::uint8_t> duty;
     std::optional<std::uint8_t> brightness;
     std::optional<bool> enabled;
     std::optional<bool> detected;
+    std::optional<bool> open;
+    std::optional<bool> switch_on;
 };
 
 struct ChainState {

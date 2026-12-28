@@ -49,6 +49,27 @@ private:
     std::uint8_t _brightness        = 0;
     bool _pir_detected              = false;
     std::uint16_t _distance_mm      = 0;
+    std::uint16_t _switch_adc       = 0;
+    bool _switch_open               = false;
+    bool _pedal_pressed             = false;
+    bool _pedal_switch_on           = false;
+    std::uint16_t _mic_adc          = 0;
+    std::uint8_t _mic_level         = 0;
+    std::int16_t _env_temperature   = 0;
+    std::uint8_t _env_humidity      = 0;
+    std::uint16_t _env_pressure     = 0;
+    std::int32_t _env_altitude      = 0;
+    std::int16_t _imu_accel_x       = 0;
+    std::int16_t _imu_accel_y       = 0;
+    std::int16_t _imu_accel_z       = 0;
+    std::int16_t _imu_gyro_x        = 0;
+    std::int16_t _imu_gyro_y        = 0;
+    std::int16_t _imu_gyro_z        = 0;
+    std::uint8_t _chain_bus_mode1   = 0;
+    std::uint8_t _chain_bus_mode2   = 0;
+    std::uint16_t _servos_dc_mv     = 0;
+    std::uint16_t _servos_grove_mv  = 0;
+    std::uint16_t _servos_current   = 0;
 };
 
 }  // namespace chain_iot::view

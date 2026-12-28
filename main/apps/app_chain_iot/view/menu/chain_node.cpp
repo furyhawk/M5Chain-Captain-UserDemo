@@ -50,6 +50,20 @@ std::unique_ptr<ChainNode> makeChainNode(const ChainDeviceSnapshot& device)
             return std::make_unique<RgbNode>(device.id, NodeKind::Tof, "ToF");
         case ChainDeviceKind::DLight:
             return std::make_unique<DlightNode>(device.id);
+        case ChainDeviceKind::Switch:
+            return std::make_unique<RgbNode>(device.id, NodeKind::Switch, "Switch");
+        case ChainDeviceKind::Pedal:
+            return std::make_unique<RgbNode>(device.id, NodeKind::Pedal, "Pedal");
+        case ChainDeviceKind::Mic:
+            return std::make_unique<RgbNode>(device.id, NodeKind::Mic, "MIC");
+        case ChainDeviceKind::Env:
+            return std::make_unique<RgbNode>(device.id, NodeKind::Env, "ENV");
+        case ChainDeviceKind::Imu:
+            return std::make_unique<RgbNode>(device.id, NodeKind::Imu, "IMU");
+        case ChainDeviceKind::ChainBus:
+            return std::make_unique<RgbNode>(device.id, NodeKind::ChainBus, "ChainBus");
+        case ChainDeviceKind::Servos2:
+            return std::make_unique<RgbNode>(device.id, NodeKind::Servos2, "8Servos2");
         default:
             return nullptr;
     }

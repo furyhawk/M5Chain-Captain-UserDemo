@@ -67,7 +67,7 @@ bool Hal::setChainRgb(std::uint32_t deviceId, RgbColor color)
         const auto device = std::find_if(devices.begin(), devices.end(),
                                          [deviceId](const auto& entry) { return entry.id == deviceId; });
         if (device == devices.end()) return false;
-        if (device->kind == ChainDeviceKind::DLight) return false;
+        if (device->kind == ChainDeviceKind::Servos2) return false;
         if (device->kind == ChainDeviceKind::Mono) {
             auto* data = std::get_if<ChainMonoData>(&device->data);
             if (data == nullptr) return false;
@@ -87,7 +87,7 @@ bool Hal::setChainRgb(std::uint32_t deviceId, RgbColor color)
             std::visit(
                 [color](auto& data) {
                     using Data = std::decay_t<decltype(data)>;
-                    if constexpr (!std::is_same_v<Data, ChainDlightData>) data.rgb = color;
+                    if constexpr (!std::is_same_v<Data, ChainServos2Data>) data.rgb = color;
                 },
                 device->data);
         }

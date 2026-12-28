@@ -80,6 +80,13 @@ enum class ChainDeviceKind : std::uint8_t {
     Pir,
     Tof,
     DLight,
+    Switch,
+    Pedal,
+    Mic,
+    Env,
+    Imu,
+    ChainBus,
+    Servos2,
 };
 
 struct ChainKeyData {
@@ -138,11 +145,63 @@ struct ChainTofData {
 };
 
 struct ChainDlightData {
+    RgbColor rgb;
     std::uint32_t lux = 0;
 };
 
-using ChainDeviceData = std::variant<ChainKeyData, ChainAngleData, ChainJoystickData, ChainBuzzerData, ChainEncoderData,
-                                     ChainMonoData, ChainRgbData, ChainPirData, ChainTofData, ChainDlightData>;
+struct ChainSwitchData {
+    RgbColor rgb;
+    std::uint16_t adc = 0;
+    bool open         = false;
+};
+
+struct ChainPedalData {
+    RgbColor rgb;
+    bool pressed  = false;
+    bool switchOn = false;
+};
+
+struct ChainMicData {
+    RgbColor rgb;
+    std::uint16_t adc  = 0;
+    std::uint8_t level = 0;
+};
+
+struct ChainEnvData {
+    RgbColor rgb;
+    std::int16_t temperatureCenti = 0;
+    std::uint8_t humidity         = 0;
+    std::uint16_t pressureDeciHpa = 0;
+    std::int32_t altitudeCm       = 0;
+};
+
+struct ChainImuData {
+    RgbColor rgb;
+    std::int16_t accelX            = 0;
+    std::int16_t accelY            = 0;
+    std::int16_t accelZ            = 0;
+    std::int16_t gyroX             = 0;
+    std::int16_t gyroY             = 0;
+    std::int16_t gyroZ             = 0;
+    std::uint16_t temperatureCenti = 0;
+};
+
+struct ChainChainBusData {
+    RgbColor rgb;
+    std::uint8_t ioMode1 = 0;
+    std::uint8_t ioMode2 = 0;
+};
+
+struct ChainServos2Data {
+    std::uint16_t dcVoltageMv    = 0;
+    std::uint16_t groveVoltageMv = 0;
+    std::uint16_t sysCurrentMa   = 0;
+};
+
+using ChainDeviceData =
+    std::variant<ChainKeyData, ChainAngleData, ChainJoystickData, ChainBuzzerData, ChainEncoderData, ChainMonoData,
+                 ChainRgbData, ChainPirData, ChainTofData, ChainDlightData, ChainSwitchData, ChainPedalData,
+                 ChainMicData, ChainEnvData, ChainImuData, ChainChainBusData, ChainServos2Data>;
 
 struct ChainDeviceSnapshot {
     // Device IDs are stable while a module remains connected and are nonzero;

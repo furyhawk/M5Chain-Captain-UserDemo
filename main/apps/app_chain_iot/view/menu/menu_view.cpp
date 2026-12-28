@@ -281,6 +281,27 @@ void ChainMenuView::rebuildTopology(const ChainSnapshot& snapshot)
             case ChainDeviceKind::DLight:
                 kind = NodeKind::DLight;
                 break;
+            case ChainDeviceKind::Switch:
+                kind = NodeKind::Switch;
+                break;
+            case ChainDeviceKind::Pedal:
+                kind = NodeKind::Pedal;
+                break;
+            case ChainDeviceKind::Mic:
+                kind = NodeKind::Mic;
+                break;
+            case ChainDeviceKind::Env:
+                kind = NodeKind::Env;
+                break;
+            case ChainDeviceKind::Imu:
+                kind = NodeKind::Imu;
+                break;
+            case ChainDeviceKind::ChainBus:
+                kind = NodeKind::ChainBus;
+                break;
+            case ChainDeviceKind::Servos2:
+                kind = NodeKind::Servos2;
+                break;
             default:
                 return;
         }

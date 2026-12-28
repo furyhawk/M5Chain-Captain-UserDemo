@@ -28,41 +28,63 @@ constexpr std::uint8_t FrameHeader1 = 0x55;
 constexpr std::uint8_t FrameTail0   = 0x55;
 constexpr std::uint8_t FrameTail1   = 0xAA;
 
-constexpr std::uint8_t CommandGetRgb               = 0x21;
-constexpr std::uint8_t CommandSetRgb               = 0x20;
-constexpr std::uint8_t CommandGetAngle12           = 0x30;
-constexpr std::uint8_t CommandGetJoystickMapped8   = 0x35;
-constexpr std::uint8_t CommandGetUid               = 0xF8;
-constexpr std::uint8_t CommandGetType              = 0xFB;
-constexpr std::uint8_t CommandGetCount             = 0xFE;
-constexpr std::uint8_t CommandGetKeyStatus         = 0xE1;
-constexpr std::uint8_t CommandGetBuzzerMode        = 0x31;
-constexpr std::uint8_t CommandGetBuzzerFrequency   = 0x34;
-constexpr std::uint8_t CommandGetBuzzerDuty        = 0x36;
-constexpr std::uint8_t CommandGetBuzzerStatus      = 0x38;
-constexpr std::uint8_t CommandGetEncoderValue      = 0x10;
-constexpr std::uint8_t CommandGetEncoderDelta      = 0x11;
-constexpr std::uint8_t CommandGetPirStatus         = 0x37;
-constexpr std::uint8_t CommandGetTofDistance       = 0x50;
-constexpr std::uint8_t CommandGetDlightLux         = 0x30;
-constexpr std::uint8_t CommandGetDisplayMode       = 0x11;
-constexpr std::uint8_t CommandSetDisplayMode       = 0x10;
-constexpr std::uint8_t CommandSetDisplayBuffer     = 0x31;
-constexpr std::uint8_t CommandGetDisplayPixel      = 0x32;
-constexpr std::uint8_t CommandGetDisplayBuffer     = 0x33;
-constexpr std::uint8_t CommandSetDisplayBrightness = 0xE2;
-constexpr std::uint8_t CommandGetDisplayBrightness = 0xE3;
-constexpr std::uint16_t DeviceTypeAngle            = 0x0002;
-constexpr std::uint16_t DeviceTypeKey              = 0x0003;
-constexpr std::uint16_t DeviceTypeJoystick         = 0x0004;
-constexpr std::uint16_t DeviceTypeEncoder          = 0x0001;
-constexpr std::uint16_t DeviceTypeTof              = 0x0005;
-constexpr std::uint16_t DeviceTypePir              = 0x0009;
-constexpr std::uint16_t DeviceTypeBuzzer           = 0x000B;
+constexpr std::uint8_t CommandGetRgb                = 0x21;
+constexpr std::uint8_t CommandSetRgb                = 0x20;
+constexpr std::uint8_t CommandGetAngle12            = 0x30;
+constexpr std::uint8_t CommandGetJoystickMapped8    = 0x35;
+constexpr std::uint8_t CommandGetUid                = 0xF8;
+constexpr std::uint8_t CommandGetType               = 0xFB;
+constexpr std::uint8_t CommandGetCount              = 0xFE;
+constexpr std::uint8_t CommandGetKeyStatus          = 0xE1;
+constexpr std::uint8_t CommandGetBuzzerMode         = 0x31;
+constexpr std::uint8_t CommandGetBuzzerFrequency    = 0x34;
+constexpr std::uint8_t CommandGetBuzzerDuty         = 0x36;
+constexpr std::uint8_t CommandGetBuzzerStatus       = 0x38;
+constexpr std::uint8_t CommandGetEncoderValue       = 0x10;
+constexpr std::uint8_t CommandGetEncoderDelta       = 0x11;
+constexpr std::uint8_t CommandGetPirStatus          = 0x37;
+constexpr std::uint8_t CommandGetTofDistance        = 0x50;
+constexpr std::uint8_t CommandGetDlightLux          = 0x30;
+constexpr std::uint8_t CommandGetSwitchAdc          = 0x30;
+constexpr std::uint8_t CommandGetSwitchStatus       = 0x36;
+constexpr std::uint8_t CommandGetPedalButtonStatus  = 0xE1;
+constexpr std::uint8_t CommandGetPedalSwitchStatus  = 0xE2;
+constexpr std::uint8_t CommandGetMicAdc             = 0x30;
+constexpr std::uint8_t CommandGetMicLevel           = 0x31;
+constexpr std::uint8_t CommandGetEnvAht20           = 0x30;
+constexpr std::uint8_t CommandGetEnvSpa06           = 0x31;
+constexpr std::uint8_t CommandGetImuAccel           = 0x30;
+constexpr std::uint8_t CommandGetImuGyro            = 0x31;
+constexpr std::uint8_t CommandGetImuTemperature     = 0x34;
+constexpr std::uint8_t CommandGetChainBusWorkMode   = 0x70;
+constexpr std::uint8_t CommandGetServosGroveVoltage = 0xA1;
+constexpr std::uint8_t CommandGetServosDcVoltage    = 0xA2;
+constexpr std::uint8_t CommandGetServosSysCurrent   = 0xA3;
+constexpr std::uint8_t CommandGetDisplayMode        = 0x11;
+constexpr std::uint8_t CommandSetDisplayMode        = 0x10;
+constexpr std::uint8_t CommandSetDisplayBuffer      = 0x31;
+constexpr std::uint8_t CommandGetDisplayPixel       = 0x32;
+constexpr std::uint8_t CommandGetDisplayBuffer      = 0x33;
+constexpr std::uint8_t CommandSetDisplayBrightness  = 0xE2;
+constexpr std::uint8_t CommandGetDisplayBrightness  = 0xE3;
+constexpr std::uint16_t DeviceTypeAngle             = 0x0002;
+constexpr std::uint16_t DeviceTypeKey               = 0x0003;
+constexpr std::uint16_t DeviceTypeJoystick          = 0x0004;
+constexpr std::uint16_t DeviceTypeEncoder           = 0x0001;
+constexpr std::uint16_t DeviceTypeTof               = 0x0005;
+constexpr std::uint16_t DeviceTypePir               = 0x0009;
+constexpr std::uint16_t DeviceTypeBuzzer            = 0x000B;
 // BID values from the current Chain Mono and Chain RGB protocol documents.
-constexpr std::uint16_t DeviceTypeMono   = 0x000D;
-constexpr std::uint16_t DeviceTypeRgb    = 0x000E;
-constexpr std::uint16_t DeviceTypeDlight = 0x0011;
+constexpr std::uint16_t DeviceTypeMono     = 0x000D;
+constexpr std::uint16_t DeviceTypeRgb      = 0x000E;
+constexpr std::uint16_t DeviceTypeDlight   = 0x0011;
+constexpr std::uint16_t DeviceTypeChainBus = 0x0006;
+constexpr std::uint16_t DeviceTypeSwitch   = 0x0007;
+constexpr std::uint16_t DeviceTypePedal    = 0x0008;
+constexpr std::uint16_t DeviceTypeMic      = 0x000A;
+constexpr std::uint16_t DeviceTypeServos2  = 0x000C;
+constexpr std::uint16_t DeviceTypeEnv      = 0x000F;
+constexpr std::uint16_t DeviceTypeImu      = 0x0010;
 
 constexpr std::size_t MaximumDeviceCount = 16;
 constexpr std::size_t MaximumPacketSize  = 137;  // 64 RGB565 pixels plus framing.
@@ -82,19 +104,24 @@ bool isSupportedDeviceType(std::uint16_t type)
 {
     return type == DeviceTypeKey || type == DeviceTypeAngle || type == DeviceTypeJoystick ||
            type == DeviceTypeEncoder || type == DeviceTypeTof || type == DeviceTypePir || type == DeviceTypeBuzzer ||
-           type == DeviceTypeMono || type == DeviceTypeRgb || type == DeviceTypeDlight;
+           type == DeviceTypeMono || type == DeviceTypeRgb || type == DeviceTypeDlight || type == DeviceTypeChainBus ||
+           type == DeviceTypeSwitch || type == DeviceTypePedal || type == DeviceTypeMic || type == DeviceTypeServos2 ||
+           type == DeviceTypeEnv || type == DeviceTypeImu;
 }
 
 bool isRgbLedDeviceType(std::uint16_t type)
 {
-    return isSupportedDeviceType(type) && type != DeviceTypeMono && type != DeviceTypeRgb && type != DeviceTypeDlight;
+    return isSupportedDeviceType(type) && type != DeviceTypeMono && type != DeviceTypeRgb && type != DeviceTypeServos2;
 }
 
 bool isRgbDeviceKind(ChainDeviceKind kind)
 {
     return kind == ChainDeviceKind::Key || kind == ChainDeviceKind::Angle || kind == ChainDeviceKind::Joystick ||
            kind == ChainDeviceKind::Encoder || kind == ChainDeviceKind::Tof || kind == ChainDeviceKind::Pir ||
-           kind == ChainDeviceKind::Buzzer || kind == ChainDeviceKind::Mono || kind == ChainDeviceKind::Rgb;
+           kind == ChainDeviceKind::Buzzer || kind == ChainDeviceKind::Mono || kind == ChainDeviceKind::Rgb ||
+           kind == ChainDeviceKind::DLight || kind == ChainDeviceKind::Switch || kind == ChainDeviceKind::Pedal ||
+           kind == ChainDeviceKind::Mic || kind == ChainDeviceKind::Env || kind == ChainDeviceKind::Imu ||
+           kind == ChainDeviceKind::ChainBus;
 }
 
 struct ChainBus {
@@ -161,6 +188,28 @@ std::uint8_t checksum(const std::uint8_t* data, std::size_t size)
     std::uint8_t value = 0;
     for (std::size_t i = 0; i < size; ++i) value = static_cast<std::uint8_t>(value + data[i]);
     return value;
+}
+
+std::uint16_t decodeU16(const std::vector<std::uint8_t>& data, std::size_t offset)
+{
+    return static_cast<std::uint16_t>(data[offset]) | (static_cast<std::uint16_t>(data[offset + 1]) << 8U);
+}
+
+std::int16_t decodeI16(const std::vector<std::uint8_t>& data, std::size_t offset)
+{
+    return static_cast<std::int16_t>(decodeU16(data, offset));
+}
+
+std::uint32_t decodeU32(const std::vector<std::uint8_t>& data, std::size_t offset)
+{
+    return static_cast<std::uint32_t>(data[offset]) | (static_cast<std::uint32_t>(data[offset + 1]) << 8U) |
+           (static_cast<std::uint32_t>(data[offset + 2]) << 16U) |
+           (static_cast<std::uint32_t>(data[offset + 3]) << 24U);
+}
+
+std::int32_t decodeI32(const std::vector<std::uint8_t>& data, std::size_t offset)
+{
+    return static_cast<std::int32_t>(decodeU32(data, offset));
 }
 
 bool readResponse(ChainBus& bus, std::uint8_t expectedIndex, std::uint8_t expectedCommand,
@@ -324,6 +373,20 @@ bool scanBus(ChainBus& bus, std::vector<ChainBus::Node>& scanned)
                 node.data = ChainTofData{};
             } else if (type == DeviceTypeDlight) {
                 node.data = ChainDlightData{};
+            } else if (type == DeviceTypeSwitch) {
+                node.data = ChainSwitchData{};
+            } else if (type == DeviceTypePedal) {
+                node.data = ChainPedalData{};
+            } else if (type == DeviceTypeMic) {
+                node.data = ChainMicData{};
+            } else if (type == DeviceTypeEnv) {
+                node.data = ChainEnvData{};
+            } else if (type == DeviceTypeImu) {
+                node.data = ChainImuData{};
+            } else if (type == DeviceTypeChainBus) {
+                node.data = ChainChainBusData{};
+            } else if (type == DeviceTypeServos2) {
+                node.data = ChainServos2Data{};
             }
         }
         scanned.push_back(std::move(node));
@@ -364,6 +427,20 @@ void appendVisibleNodes(const ChainBus& bus, std::vector<ChainDeviceSnapshot>& o
             output.push_back({node.uid, ChainDeviceKind::Rgb, node.data});
         } else if (node.type == DeviceTypeDlight) {
             output.push_back({node.uid, ChainDeviceKind::DLight, node.data});
+        } else if (node.type == DeviceTypeSwitch) {
+            output.push_back({node.uid, ChainDeviceKind::Switch, node.data});
+        } else if (node.type == DeviceTypePedal) {
+            output.push_back({node.uid, ChainDeviceKind::Pedal, node.data});
+        } else if (node.type == DeviceTypeMic) {
+            output.push_back({node.uid, ChainDeviceKind::Mic, node.data});
+        } else if (node.type == DeviceTypeEnv) {
+            output.push_back({node.uid, ChainDeviceKind::Env, node.data});
+        } else if (node.type == DeviceTypeImu) {
+            output.push_back({node.uid, ChainDeviceKind::Imu, node.data});
+        } else if (node.type == DeviceTypeChainBus) {
+            output.push_back({node.uid, ChainDeviceKind::ChainBus, node.data});
+        } else if (node.type == DeviceTypeServos2) {
+            output.push_back({node.uid, ChainDeviceKind::Servos2, node.data});
         }
     }
 }
@@ -386,7 +463,7 @@ void applyNodeColor(ChainDeviceData& data, RgbColor color)
         std::visit(
             [color](auto& value) {
                 using Data = std::decay_t<decltype(value)>;
-                if constexpr (!std::is_same_v<Data, ChainDlightData>) value.rgb = color;
+                if constexpr (!std::is_same_v<Data, ChainServos2Data>) value.rgb = color;
             },
             data);
     }
@@ -461,7 +538,7 @@ void applyRgbWrites()
             const auto node = std::find_if(bus->nodes.begin(), bus->nodes.end(),
                                            [&](const auto& entry) { return entry.uid == request.deviceId; });
             if (node == bus->nodes.end()) continue;
-            if (!isRgbLedDeviceType(node->type)) {
+            if (!isSupportedDeviceType(node->type) || node->type == DeviceTypeServos2) {
                 continue;
             }
             if (!matchesCachedNode(*bus, *node)) break;
@@ -484,7 +561,7 @@ void applyRgbWrites()
                 std::visit(
                     [color](auto& data) {
                         using Data = std::decay_t<decltype(data)>;
-                        if constexpr (!std::is_same_v<Data, ChainDlightData>) data.rgb = color;
+                        if constexpr (!std::is_same_v<Data, ChainServos2Data>) data.rgb = color;
                     },
                     node->data);
                 node->rgbReadAt = nowMs();
@@ -652,10 +729,101 @@ void pollBus(ChainBus& bus, std::uint32_t now)
                     dlight    = std::get_if<ChainDlightData>(&node.data);
                 }
                 if (query(bus, node.chainIndex, CommandGetDlightLux, response) && response.size() >= 4) {
-                    dlight->lux = static_cast<std::uint32_t>(response[0]) |
-                                  (static_cast<std::uint32_t>(response[1]) << 8U) |
-                                  (static_cast<std::uint32_t>(response[2]) << 16U) |
-                                  (static_cast<std::uint32_t>(response[3]) << 24U);
+                    dlight->lux = decodeU32(response, 0);
+                }
+            } else if (node.type == DeviceTypeSwitch) {
+                auto* sw = std::get_if<ChainSwitchData>(&node.data);
+                if (sw == nullptr) {
+                    node.data = ChainSwitchData{};
+                    sw        = std::get_if<ChainSwitchData>(&node.data);
+                }
+                if (query(bus, node.chainIndex, CommandGetSwitchAdc, response) && response.size() >= 2) {
+                    sw->adc = decodeU16(response, 0);
+                }
+                if (query(bus, node.chainIndex, CommandGetSwitchStatus, response) && !response.empty()) {
+                    sw->open = response[0] != 0;
+                }
+            } else if (node.type == DeviceTypePedal) {
+                auto* pedal = std::get_if<ChainPedalData>(&node.data);
+                if (pedal == nullptr) {
+                    node.data = ChainPedalData{};
+                    pedal     = std::get_if<ChainPedalData>(&node.data);
+                }
+                if (query(bus, node.chainIndex, CommandGetPedalButtonStatus, response) && !response.empty()) {
+                    pedal->pressed = response[0] != 0;
+                }
+                if (query(bus, node.chainIndex, CommandGetPedalSwitchStatus, response) && !response.empty()) {
+                    pedal->switchOn = response[0] != 0;
+                }
+            } else if (node.type == DeviceTypeMic) {
+                auto* mic = std::get_if<ChainMicData>(&node.data);
+                if (mic == nullptr) {
+                    node.data = ChainMicData{};
+                    mic       = std::get_if<ChainMicData>(&node.data);
+                }
+                if (query(bus, node.chainIndex, CommandGetMicAdc, response) && response.size() >= 2) {
+                    mic->adc = decodeU16(response, 0);
+                }
+                if (query(bus, node.chainIndex, CommandGetMicLevel, response) && !response.empty()) {
+                    mic->level = response[0];
+                }
+            } else if (node.type == DeviceTypeEnv) {
+                auto* env = std::get_if<ChainEnvData>(&node.data);
+                if (env == nullptr) {
+                    node.data = ChainEnvData{};
+                    env       = std::get_if<ChainEnvData>(&node.data);
+                }
+                if (query(bus, node.chainIndex, CommandGetEnvAht20, response) && response.size() >= 3) {
+                    env->temperatureCenti = decodeI16(response, 0);
+                    env->humidity         = response[2];
+                }
+                if (query(bus, node.chainIndex, CommandGetEnvSpa06, response) && response.size() >= 8) {
+                    env->pressureDeciHpa = decodeU16(response, 2);
+                    env->altitudeCm      = decodeI32(response, 4);
+                }
+            } else if (node.type == DeviceTypeImu) {
+                auto* imu = std::get_if<ChainImuData>(&node.data);
+                if (imu == nullptr) {
+                    node.data = ChainImuData{};
+                    imu       = std::get_if<ChainImuData>(&node.data);
+                }
+                if (query(bus, node.chainIndex, CommandGetImuAccel, response) && response.size() >= 6) {
+                    imu->accelX = decodeI16(response, 0);
+                    imu->accelY = decodeI16(response, 2);
+                    imu->accelZ = decodeI16(response, 4);
+                }
+                if (query(bus, node.chainIndex, CommandGetImuGyro, response) && response.size() >= 6) {
+                    imu->gyroX = decodeI16(response, 0);
+                    imu->gyroY = decodeI16(response, 2);
+                    imu->gyroZ = decodeI16(response, 4);
+                }
+                if (query(bus, node.chainIndex, CommandGetImuTemperature, response) && response.size() >= 2) {
+                    imu->temperatureCenti = decodeU16(response, 0);
+                }
+            } else if (node.type == DeviceTypeChainBus) {
+                auto* chain_bus = std::get_if<ChainChainBusData>(&node.data);
+                if (chain_bus == nullptr) {
+                    node.data = ChainChainBusData{};
+                    chain_bus = std::get_if<ChainChainBusData>(&node.data);
+                }
+                if (query(bus, node.chainIndex, CommandGetChainBusWorkMode, response) && response.size() >= 2) {
+                    chain_bus->ioMode1 = response[0];
+                    chain_bus->ioMode2 = response[1];
+                }
+            } else if (node.type == DeviceTypeServos2) {
+                auto* servos = std::get_if<ChainServos2Data>(&node.data);
+                if (servos == nullptr) {
+                    node.data = ChainServos2Data{};
+                    servos    = std::get_if<ChainServos2Data>(&node.data);
+                }
+                if (query(bus, node.chainIndex, CommandGetServosDcVoltage, response) && response.size() >= 2) {
+                    servos->dcVoltageMv = decodeU16(response, 0);
+                }
+                if (query(bus, node.chainIndex, CommandGetServosGroveVoltage, response) && response.size() >= 2) {
+                    servos->groveVoltageMv = decodeU16(response, 0);
+                }
+                if (query(bus, node.chainIndex, CommandGetServosSysCurrent, response) && response.size() >= 2) {
+                    servos->sysCurrentMa = decodeU16(response, 0);
                 }
             } else if (node.type == DeviceTypeMono) {
                 auto* mono = std::get_if<ChainMonoData>(&node.data);
@@ -706,7 +874,7 @@ void pollBus(ChainBus& bus, std::uint32_t now)
                 std::visit(
                     [&](auto& data) {
                         using Data = std::decay_t<decltype(data)>;
-                        if constexpr (!std::is_same_v<Data, ChainDlightData>) {
+                        if constexpr (!std::is_same_v<Data, ChainServos2Data>) {
                             data.rgb = {response[1], response[2], response[3]};
                         }
                     },
