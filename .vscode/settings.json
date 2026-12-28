@@ -1,0 +1,14 @@
+{
+    "idf.currentSetup": "/Users/user/.espressif/v5.5.7/esp-idf",
+    "idf.openOcdConfigs": [
+        "board/esp32s3-builtin.cfg"
+    ],
+    "idf.customExtraVars": {},
+    "clangd.path": "/Users/user/.espressif/tools/esp-clang/esp-19.1.2_20250312/esp-clang/bin/clangd",
+    "clangd.arguments": [
+      "--background-index",
+      "--query-driver=**",
+      "--compile-commands-dir=/Users/user/projects/M5Chain-Captain-UserDemo/build"
+    ],
+    "idf.flashType": "JTAG"
+}
